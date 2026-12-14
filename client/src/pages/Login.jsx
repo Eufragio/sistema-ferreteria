@@ -63,9 +63,6 @@ export default function Login() {
                         {loading ? <><div className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} />Ingresando...</> : 'Ingresar al Sistema'}
                     </button>
                 </form>
-                <div style={{ marginTop: 20, padding: '12px', background: 'rgba(124,58,237,0.08)', borderRadius: 8, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
-                    Admin: <strong style={{ color: 'var(--accent-light)' }}>admin@ferreteria.com</strong> / <strong style={{ color: 'var(--accent-light)' }}>admin123</strong>
-                </div>
             </div>
         </div>
     );
