@@ -1,4 +1,5 @@
 const { Op } = require('sequelize');
+const { impuestoDe } = require('../utils/moneda');
 const sequelize = require('../config/db');
 const { Cotizacion, DetalleCotizacion, Producto, Cliente, Usuario, Configuracion } = require('../models');
 
@@ -46,7 +47,7 @@ const create = async (req, res) => {
 
         // Obtener configuración para IGV
         const igvConf = await Configuracion.findOne({ where: { clave: 'igv_porcentaje' } });
-        const igvPorc = parseFloat(igvConf?.valor || 18) / 100;
+        const igvPorc = impuestoDe(igvConf?.valor);
 
         let subtotalBruto = 0;
         const detallesData = [];

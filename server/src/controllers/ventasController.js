@@ -1,4 +1,5 @@
 const { Op } = require('sequelize');
+const { impuestoDe } = require('../utils/moneda');
 const sequelize = require('../config/db');
 const { Venta, DetalleVenta, Producto, Cliente, Usuario, InventarioMovimiento, Configuracion, CuentaCobrar } = require('../models');
 
@@ -54,7 +55,7 @@ const create = async (req, res) => {
         const igvConf = await Configuracion.findOne({ where: { clave: 'igv_porcentaje' } });
         const serie = serieConf?.valor || 'B001';
         const num = String(parseInt(numConf?.valor || 1)).padStart(8, '0');
-        const igvPorc = parseFloat(igvConf?.valor || 18) / 100;
+        const igvPorc = impuestoDe(igvConf?.valor);
 
         let subtotalBruto = 0;
         const detallesData = [];

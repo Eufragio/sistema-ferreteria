@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import api from '../api/axios';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import useBarcodeScanner from '../hooks/useBarcodeScanner';
+import { sym } from '../store/configStore';
 
 const UNIDADES = ['und', 'kg', 'g', 'm', 'cm', 'lt', 'ml', 'caja', 'bolsa', 'par', 'rollo', 'saco', 'galón', 'balde'];
 
@@ -84,8 +85,8 @@ export default function Productos() {
                                     <td style={{ color: 'var(--text-muted)', fontSize: 12 }}>{p.codigo || '—'}</td>
                                     <td><strong>{p.nombre}</strong></td>
                                     <td>{p.categoria?.nombre || '—'}</td>
-                                    <td>$ {parseFloat(p.precio_compra).toFixed(2)}</td>
-                                    <td><strong style={{ color: 'var(--accent-light)' }}>$ {parseFloat(p.precio_venta).toFixed(2)}</strong></td>
+                                    <td>{sym()} {parseFloat(p.precio_compra).toFixed(2)}</td>
+                                    <td><strong style={{ color: 'var(--accent-light)' }}>{sym()} {parseFloat(p.precio_venta).toFixed(2)}</strong></td>
                                     <td><span className={p.stock <= p.stock_minimo ? 'text-danger font-bold' : 'text-success'}>{p.stock}</span></td>
                                     <td>{p.unidad}</td>
                                     <td><span className={`badge ${p.activo ? 'badge-success' : 'badge-danger'}`}>{p.activo ? 'Activo' : 'Inactivo'}</span></td>

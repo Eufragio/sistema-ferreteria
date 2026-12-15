@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Settings, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import useConfigStore from '../store/configStore';
 
 export default function Configuracion() {
     const [config, setConfig] = useState({});
@@ -27,6 +28,7 @@ export default function Configuracion() {
             if (logoFile) fd.append('logo', logoFile);
             await api.put('/configuracion', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
             toast.success('Configuración guardada');
+            useConfigStore.getState().cargar(); // aplica ya la nueva moneda e impuesto
         } catch { toast.error('Error al guardar'); }
         finally { setSaving(false); }
     };
@@ -39,7 +41,7 @@ export default function Configuracion() {
         { key: 'empresa_direccion', label: 'Dirección', type: 'text' },
         { key: 'empresa_telefono', label: 'Teléfono', type: 'text' },
         { key: 'empresa_email', label: 'Email Empresa', type: 'email' },
-        { key: 'igv_porcentaje', label: 'Porcentaje IGV (%)', type: 'number' },
+        { key: 'igv_porcentaje', label: 'Porcentaje ISV (%)', type: 'number' },
         { key: 'moneda_simbolo', label: 'Símbolo Moneda', type: 'text' },
         { key: 'moneda_nombre', label: 'Nombre Moneda', type: 'text' },
         { key: 'serie_boleta', label: 'Serie Boleta', type: 'text' },

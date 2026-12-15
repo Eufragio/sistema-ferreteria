@@ -2,6 +2,7 @@ const { Op, fn, col, literal } = require('sequelize');
 const { Venta, DetalleVenta, Producto, Categoria, Compra, Caja, Proveedor, Cliente, CuentaCobrar, CuentaPagar } = require('../models');
 const ExcelJS = require('exceljs');
 const PDFDocument = require('pdfkit');
+const { cargarMoneda, formatoExcel } = require('../utils/moneda');
 
 const resumenVentas = async (req, res) => {
     try {
@@ -43,6 +44,8 @@ const productosVendidos = async (req, res) => {
 
 const exportarExcel = async (req, res) => {
     try {
+        const { simbolo } = await cargarMoneda();
+        const numFmt = formatoExcel(simbolo);
         const { desde, hasta } = req.query;
         const whereFechas = {};
         if (desde && hasta) whereFechas.created_at = { [Op.between]: [new Date(desde), new Date(hasta + ' 23:59:59')] };
@@ -66,9 +69,9 @@ const exportarExcel = async (req, res) => {
             { header: 'N° Comprobante', key: 'numero', width: 18 },
             { header: 'Cliente', key: 'cliente', width: 30 },
             { header: 'Tipo Pago', key: 'pago', width: 15 },
-            { header: 'Subtotal', key: 'subtotal', width: 12, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'IGV', key: 'igv', width: 12, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Total Real', key: 'total', width: 14, style: { numFmt: '"$"#,##0.00' } },
+            { header: 'Subtotal', key: 'subtotal', width: 12, style: { numFmt: numFmt } },
+            { header: 'ISV', key: 'igv', width: 12, style: { numFmt: numFmt } },
+            { header: 'Total Real', key: 'total', width: 14, style: { numFmt: numFmt } },
             { header: 'Estado', key: 'estado', width: 12 }
         ];
         sheetVentas.getRow(1).eachCell(c => { Object.assign(c, estilosCabecera); });
@@ -77,7 +80,7 @@ const exportarExcel = async (req, res) => {
         ventas.forEach(v => {
             if (v.tipo_pago !== 'Crédito') totalCajaVentas += parseFloat(v.total);
             sheetVentas.addRow({
-                fecha: new Date(v.created_at).toLocaleString('es-PE'), numero: v.numero_comprobante,
+                fecha: new Date(v.created_at).toLocaleString('es-HN'), numero: v.numero_comprobante,
                 cliente: v.cliente ? v.cliente.nombre : 'Público General', pago: v.tipo_pago,
                 subtotal: parseFloat(v.subtotal), igv: parseFloat(v.igv), total: parseFloat(v.total), estado: v.estado
             });
@@ -98,7 +101,7 @@ const exportarExcel = async (req, res) => {
             { header: 'O/C N°', key: 'numero', width: 18 },
             { header: 'Proveedor', key: 'proveedor', width: 30 },
             { header: 'Tipo Pago', key: 'pago', width: 15 },
-            { header: 'Total Emisión', key: 'total', width: 14, style: { numFmt: '"$"#,##0.00' } },
+            { header: 'Total Emisión', key: 'total', width: 14, style: { numFmt: numFmt } },
             { header: 'Estado', key: 'estado', width: 14 }
         ];
         sheetCompras.getRow(1).eachCell(c => { Object.assign(c, estilosCabecera); c.fill.fgColor.argb = 'FFDC2626'; }); // Rojo para egresos
@@ -107,7 +110,7 @@ const exportarExcel = async (req, res) => {
         compras.forEach(c => {
             if (c.tipo_pago !== 'Crédito' && c.estado !== 'Anulada') egresoTotalContado += parseFloat(c.total);
             sheetCompras.addRow({
-                fecha: new Date(c.created_at).toLocaleString('es-PE'), numero: c.numero_orden,
+                fecha: new Date(c.created_at).toLocaleString('es-HN'), numero: c.numero_orden,
                 proveedor: c.proveedor ? c.proveedor.empresa : 'N/A', pago: c.tipo_pago,
                 total: parseFloat(c.total), estado: c.estado
             });
@@ -124,9 +127,9 @@ const exportarExcel = async (req, res) => {
         sheetCxc.columns = [
             { header: 'Cliente Deudor', key: 'cliente', width: 32 },
             { header: 'Venta Vinculada', key: 'venta', width: 18 },
-            { header: 'Total Facturado', key: 'total', width: 15, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Abonado', key: 'pagado', width: 15, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Riesgo / Deuda Actual', key: 'deuda', width: 18, style: { numFmt: '"$"#,##0.00' } },
+            { header: 'Total Facturado', key: 'total', width: 15, style: { numFmt: numFmt } },
+            { header: 'Abonado', key: 'pagado', width: 15, style: { numFmt: numFmt } },
+            { header: 'Riesgo / Deuda Actual', key: 'deuda', width: 18, style: { numFmt: numFmt } },
             { header: 'Estado', key: 'estado', width: 14 }
         ];
         sheetCxc.getRow(1).eachCell(c => { Object.assign(c, estilosCabecera); c.fill.fgColor.argb = 'FFD97706'; }); // Naranja (Activos Pendientes)
@@ -151,9 +154,9 @@ const exportarExcel = async (req, res) => {
         sheetCxp.columns = [
             { header: 'Proveedor (Acreedor)', key: 'proveedor', width: 32 },
             { header: 'O/C Vinculada', key: 'compra', width: 18 },
-            { header: 'Total O/C', key: 'total', width: 15, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Abonado', key: 'pagado', width: 15, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Deuda por Pagar', key: 'deuda', width: 18, style: { numFmt: '"$"#,##0.00' } },
+            { header: 'Total O/C', key: 'total', width: 15, style: { numFmt: numFmt } },
+            { header: 'Abonado', key: 'pagado', width: 15, style: { numFmt: numFmt } },
+            { header: 'Deuda por Pagar', key: 'deuda', width: 18, style: { numFmt: numFmt } },
             { header: 'Estado', key: 'estado', width: 14 }
         ];
         sheetCxp.getRow(1).eachCell(c => { Object.assign(c, estilosCabecera); c.fill.fgColor.argb = 'FF7C3AED'; }); // Morado (Pasivos)
@@ -181,6 +184,8 @@ const exportarExcel = async (req, res) => {
 
 const exportarPDF = async (req, res) => {
     try {
+        const { simbolo } = await cargarMoneda();
+        const numFmt = formatoExcel(simbolo);
         const { desde, hasta } = req.query;
         const where = { estado: 'Completada' };
         if (desde && hasta) where.created_at = { [Op.between]: [new Date(desde), new Date(hasta + ' 23:59:59')] };
@@ -210,13 +215,13 @@ const exportarPDF = async (req, res) => {
         ventas.slice(0, 50).forEach(v => {
             let xRow = 40;
             const y = doc.y;
-            const row = [v.numero_comprobante, v.tipo_comprobante, `$ ${parseFloat(v.total).toFixed(2)}`, v.tipo_pago, new Date(v.created_at).toLocaleDateString('es-PE')];
+            const row = [v.numero_comprobante, v.tipo_comprobante, `${simbolo} ${parseFloat(v.total).toFixed(2)}`, v.tipo_pago, new Date(v.created_at).toLocaleDateString('es-HN')];
             row.forEach((cell, i) => { doc.text(cell, xRow, y, { width: colWidths[i] }); xRow += colWidths[i]; });
             doc.moveDown(0.4);
         });
 
         doc.moveDown(1);
-        doc.font('Helvetica-Bold').fontSize(12).text(`TOTAL: $ ${total.toFixed(2)}`, { align: 'right' });
+        doc.font('Helvetica-Bold').fontSize(12).text(`TOTAL: ${simbolo} ${total.toFixed(2)}`, { align: 'right' });
         doc.end();
     } catch (err) {
         res.status(500).json({ ok: false, msg: 'Error al generar PDF', error: err.message });
@@ -225,6 +230,8 @@ const exportarPDF = async (req, res) => {
 
 const exportarInventarioExcel = async (req, res) => {
     try {
+        const { simbolo } = await cargarMoneda();
+        const numFmt = formatoExcel(simbolo);
         const productos = await Producto.findAll({ include: [{ model: Categoria, as: 'categoria' }], order: [['nombre', 'ASC']] });
         const workbook = new ExcelJS.Workbook();
         workbook.creator = 'Ferretería Sistema';
@@ -235,8 +242,8 @@ const exportarInventarioExcel = async (req, res) => {
             { header: 'Producto', key: 'nombre', width: 35 },
             { header: 'Categoría', key: 'categoria', width: 20 },
             { header: 'Stock Físico', key: 'stock', width: 14, style: { alignment: { horizontal: 'center' } } },
-            { header: 'Precio Unidad', key: 'precio', width: 15, style: { numFmt: '"$"#,##0.00' } },
-            { header: 'Valorización Total', key: 'valor', width: 18, style: { numFmt: '"$"#,##0.00' } }
+            { header: 'Precio Unidad', key: 'precio', width: 15, style: { numFmt: numFmt } },
+            { header: 'Valorización Total', key: 'valor', width: 18, style: { numFmt: numFmt } }
         ];
 
         sheet.getRow(1).eachCell(c => {
@@ -272,6 +279,8 @@ const exportarInventarioExcel = async (req, res) => {
 
 const exportarInventarioPDF = async (req, res) => {
     try {
+        const { simbolo } = await cargarMoneda();
+        const numFmt = formatoExcel(simbolo);
         const productos = await Producto.findAll({ include: [{ model: Categoria, as: 'categoria' }], order: [['nombre', 'ASC']] });
 
         const doc = new PDFDocument({ margin: 40 });
@@ -281,7 +290,7 @@ const exportarInventarioPDF = async (req, res) => {
 
         doc.fontSize(18).font('Helvetica-Bold').text('INVENTARIO VALORIZADO', { align: 'center' });
         doc.moveDown(0.5);
-        doc.fontSize(10).font('Helvetica').text(`Generado el: ${new Date().toLocaleString('es-PE')}`, { align: 'center' });
+        doc.fontSize(10).font('Helvetica').text(`Generado el: ${new Date().toLocaleString('es-HN')}`, { align: 'center' });
         doc.moveDown(1.5);
 
         const colWidths = [80, 200, 70, 70, 90];
@@ -320,7 +329,7 @@ const exportarInventarioPDF = async (req, res) => {
         doc.moveDown(1);
         doc.moveTo(40, doc.y).lineTo(550, doc.y).stroke();
         doc.moveDown(0.5);
-        doc.font('Helvetica-Bold').fontSize(12).text(`VALOR TOTAL ALMACÉN: $ ${capitalTotal.toFixed(2)}`, { align: 'right' });
+        doc.font('Helvetica-Bold').fontSize(12).text(`VALOR TOTAL ALMACÉN: ${simbolo} ${capitalTotal.toFixed(2)}`, { align: 'right' });
 
         doc.end();
     } catch (error) {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { FileBarChart, Download, FileSpreadsheet, PackageSearch, Landmark, FileText, BadgeDollarSign } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { sym, taxName } from '../store/configStore';
 
 export default function Reportes() {
     const [filtros, setFiltros] = useState({ desde: '', hasta: '' });
@@ -131,12 +132,12 @@ export default function Reportes() {
                     <h3 style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 16 }}>Previsualización del Período Estipulado</h3>
                     <div className="grid grid-3">
                         <div className="gradient-card purple">
-                            <div style={{ fontSize: 12, opacity: 0.8, marginBottom: 8 }}>Ventas Brutas (+IGV)</div>
-                            <div style={{ fontSize: 32, fontWeight: 800 }}>$ {parseFloat(resumen.total_ventas || 0).toFixed(2)}</div>
+                            <div style={{ fontSize: 12, opacity: 0.8, marginBottom: 8 }}>Ventas Brutas (+{taxName()})</div>
+                            <div style={{ fontSize: 32, fontWeight: 800 }}>{sym()} {parseFloat(resumen.total_ventas || 0).toFixed(2)}</div>
                         </div>
                         <div className="gradient-card pink">
                             <div style={{ fontSize: 12, opacity: 0.8, marginBottom: 8 }}>Impuesto de Ingresos Identificado</div>
-                            <div style={{ fontSize: 32, fontWeight: 800 }}>$ {parseFloat(resumen.total_igv || 0).toFixed(2)}</div>
+                            <div style={{ fontSize: 32, fontWeight: 800 }}>{sym()} {parseFloat(resumen.total_igv || 0).toFixed(2)}</div>
                         </div>
                         <div className="stat-card">
                             <div className="label">Volumen Operativo</div>

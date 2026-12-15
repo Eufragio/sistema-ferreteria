@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
 import Login from './pages/Login';
+import About from './pages/About';
 import Dashboard from './pages/Dashboard';
 import POS from './pages/POS';
 import Productos from './pages/Productos';
@@ -27,6 +28,7 @@ export default function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/acerca" element={<About />} />
                 <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
                     <Route index element={<Dashboard />} />
                     <Route path="pos" element={<POS />} />

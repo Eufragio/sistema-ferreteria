@@ -1,6 +1,7 @@
 const { Op } = require('sequelize');
 const sequelize = require('../config/db');
 const { CuentaCobrar, AbonoCuenta, Cliente, Venta, Usuario, Caja, CajaEgreso } = require('../models');
+const { cargarMoneda } = require('../utils/moneda');
 
 const listar = async (req, res) => {
     try {
@@ -65,7 +66,8 @@ const registrarAbono = async (req, res) => {
         if (cuenta.estado === 'Pagado') throw new Error('Esta cuenta ya está completamente pagada');
 
         const saldoPendienteOriginal = parseFloat(cuenta.saldo_pendiente);
-        if (montoAbono > saldoPendienteOriginal) throw new Error(`El abono ($ ${montoAbono}) supera la deuda pendiente ($ ${saldoPendienteOriginal})`);
+        const { simbolo } = await cargarMoneda();
+        if (montoAbono > saldoPendienteOriginal) throw new Error(`El abono (${simbolo} ${montoAbono}) supera la deuda pendiente (${simbolo} ${saldoPendienteOriginal})`);
 
         // Registrar el abono
         const abono = await AbonoCuenta.create({

@@ -1,7 +1,8 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import useAuthStore from '../../store/authStore';
+import useConfigStore from '../../store/configStore';
 import { Menu } from 'lucide-react';
 
 const pageNames = {
@@ -18,6 +19,11 @@ export default function MainLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const usuario = useAuthStore(s => s.usuario);
     const pageName = pageNames[location.pathname] || 'Ferretería';
+    const { cargada, cargar, simbolo, pct } = useConfigStore();
+
+    // Moneda e impuesto salen de Configuración: no se pinta ninguna página
+    // hasta tenerlos, para que nunca aparezca un símbolo equivocado.
+    useEffect(() => { cargar(); }, [cargar]);
 
     return (
         <div className="app-layout">
@@ -43,7 +49,7 @@ export default function MainLayout() {
 
                 {/* ===== CONTENIDO ===== */}
                 <div className="page-wrapper">
-                    <Outlet />
+                    {cargada ? <Outlet key={`${simbolo}-${pct}`} /> : <div className="spinner" style={{ margin: '40px auto' }} />}
                 </div>
             </div>
         </div>

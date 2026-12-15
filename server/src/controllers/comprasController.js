@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const sequelize = require('../config/db');
+const { cargarMoneda } = require('../utils/moneda');
 const { Compra, DetalleCompra, Producto, Proveedor, Usuario, InventarioMovimiento, CuentaPagar, Caja, CajaEgreso } = require('../models');
 
 const getAll = async (req, res) => {
@@ -51,7 +52,8 @@ const create = async (req, res) => {
             total += sub;
             return { ...item, subtotal: sub };
         });
-        const igv = parseFloat((total * 0.18).toFixed(2));
+        const { impuesto } = await cargarMoneda();
+        const igv = parseFloat((total * impuesto).toFixed(2));
         const numero_orden = `OC-${Date.now()}`;
 
         const compra = await Compra.create({

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { CreditCard, Eye, Plus, FileText, CheckCircle, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { sym } from '../store/configStore';
 
 export default function CuentasPagar() {
     const [cuentas, setCuentas] = useState([]);
@@ -71,7 +72,7 @@ export default function CuentasPagar() {
                         <div style={{ padding: '0 12px', borderLeft: '2px solid var(--accent-color)' }}>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Monto a Pagar (Pasivo)</div>
                             <strong style={{ color: 'var(--danger-color)' }}>
-                                $ {cuentas.filter(c => c.estado === 'Pendiente').reduce((a, b) => a + parseFloat(b.saldo_pendiente), 0).toFixed(2)}
+                                {sym()} {cuentas.filter(c => c.estado === 'Pendiente').reduce((a, b) => a + parseFloat(b.saldo_pendiente), 0).toFixed(2)}
                             </strong>
                         </div>
                     </div>
@@ -100,9 +101,9 @@ export default function CuentasPagar() {
                                         <div style={{ fontWeight: 500 }}>{c.proveedor?.empresa}</div>
                                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>RUC: {c.proveedor?.ruc}</div>
                                     </td>
-                                    <td>$ {parseFloat(c.monto_total).toFixed(2)}</td>
-                                    <td className="text-success">$ {parseFloat(c.saldo_pagado).toFixed(2)}</td>
-                                    <td className="text-danger" style={{ fontWeight: 700 }}>$ {parseFloat(c.saldo_pendiente).toFixed(2)}</td>
+                                    <td>{sym()} {parseFloat(c.monto_total).toFixed(2)}</td>
+                                    <td className="text-success">{sym()} {parseFloat(c.saldo_pagado).toFixed(2)}</td>
+                                    <td className="text-danger" style={{ fontWeight: 700 }}>{sym()} {parseFloat(c.saldo_pendiente).toFixed(2)}</td>
                                     <td><span className={`badge ${estadoBadge[c.estado]}`}>{c.estado}</span></td>
                                     <td style={{ display: 'flex', gap: 6 }}>
                                         <button className="btn-icon view" onClick={() => verDetalle(c.id)} title="Ver Historial de Egresos"><Eye size={14} /></button>
@@ -131,10 +132,10 @@ export default function CuentasPagar() {
                                 <div style={{ background: 'var(--bg-secondary)', padding: '12px', borderRadius: 8, marginBottom: 16 }}>
                                     <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Proveedor: {abonoModal.proveedor?.empresa}</div>
                                     <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>O/C Vínculo: {abonoModal.compra?.numero_orden}</div>
-                                    <div style={{ fontSize: 16, marginTop: 4 }}>Saldo Restante: <strong className="text-danger">$ {parseFloat(abonoModal.saldo_pendiente).toFixed(2)}</strong></div>
+                                    <div style={{ fontSize: 16, marginTop: 4 }}>Saldo Restante: <strong className="text-danger">{sym()} {parseFloat(abonoModal.saldo_pendiente).toFixed(2)}</strong></div>
                                 </div>
                                 <div className="form-group">
-                                    <label>Monto a Pagar ($)</label>
+                                    <label>Monto a Pagar ({sym()})</label>
                                     <input type="number" step="0.01" max={abonoModal.saldo_pendiente} required className="form-control" value={formAbono.monto} onChange={e => setFormAbono({ ...formAbono, monto: e.target.value })} autoFocus />
                                 </div>
                                 <div className="form-group">
@@ -171,7 +172,7 @@ export default function CuentasPagar() {
                         <div className="modal-body">
                             <div className="form-row" style={{ marginBottom: 16 }}>
                                 <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Acreedor</div><div style={{ fontWeight: 600 }}>{detalle.proveedor?.empresa}</div></div>
-                                <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Monto Total O/C</div><div style={{ fontWeight: 600 }}>$ {parseFloat(detalle.monto_total).toFixed(2)}</div></div>
+                                <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Monto Total O/C</div><div style={{ fontWeight: 600 }}>{sym()} {parseFloat(detalle.monto_total).toFixed(2)}</div></div>
                                 <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Estado</div><div><span className={`badge ${estadoBadge[detalle.estado]}`}>{detalle.estado}</span></div></div>
                                 <div>
                                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Progreso de Deuda Pagada</div>
@@ -196,7 +197,7 @@ export default function CuentasPagar() {
                                                     <td>{ab.usuario?.nombre}</td>
                                                     <td>{ab.metodo_pago}</td>
                                                     <td>{ab.referencia || '-'}</td>
-                                                    <td className="text-danger" style={{ fontWeight: 600 }}>- $ {parseFloat(ab.monto).toFixed(2)}</td>
+                                                    <td className="text-danger" style={{ fontWeight: 600 }}>- {sym()} {parseFloat(ab.monto).toFixed(2)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

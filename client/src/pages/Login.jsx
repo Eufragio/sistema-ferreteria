@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Wrench, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
@@ -63,6 +63,9 @@ export default function Login() {
                         {loading ? <><div className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} />Ingresando...</> : 'Ingresar al Sistema'}
                     </button>
                 </form>
+                <p style={{ textAlign: 'center', marginTop: 16, fontSize: 13 }}>
+                    <Link to="/acerca" style={{ color: 'var(--text-muted)' }}>Acerca de</Link>
+                </p>
             </div>
         </div>
     );

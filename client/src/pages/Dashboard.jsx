@@ -9,6 +9,7 @@ import {
     BarElement, Title, Tooltip, Legend, Filler, ArcElement
 } from 'chart.js';
 import api from '../api/axios';
+import { sym } from '../store/configStore';
 
 ChartJS.register(
     CategoryScale, LinearScale, PointElement, LineElement,
@@ -124,7 +125,7 @@ export default function Dashboard() {
     const lineData = {
         labels: dashData?.tendenciaVentas?.fechas.map(f => new Date(f).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' })) || ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
         datasets: [{
-            label: 'Ventas $',
+            label: `Ventas ${sym()}`,
             data: dashData?.tendenciaVentas?.totales || [0, 0, 0, 0, 0, 0, 0],
             borderColor: '#f59e0b',
             backgroundColor: 'rgba(245,158,11,0.15)',
@@ -164,7 +165,7 @@ export default function Dashboard() {
     };
     const miniBarOpts = {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return '$ ' + c.raw.toFixed(2); } } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return sym() + ' ' + c.raw.toFixed(2); } } } },
         scales: {
             x: { ticks: { color: '#9ca3af', font: { size: 8 } }, grid: { display: false } },
             y: { ticks: { color: '#9ca3af', font: { size: 8 } }, grid: { color: 'rgba(0,0,0,0.04)' } }
@@ -332,7 +333,7 @@ export default function Dashboard() {
                                     </div>
                                 </div>
                                 <span style={{ fontSize: 16, fontWeight: 800, color: '#1e1b4b', flexShrink: 0 }}>
-                                    $ {parseFloat(v.total).toFixed(1)}
+                                    {sym()} {parseFloat(v.total).toFixed(1)}
                                 </span>
                             </div>
                         );
@@ -345,7 +346,7 @@ export default function Dashboard() {
 
                 {/* [1] Barras verdes verticales */}
                 <div className="card">
-                    <div className="card-title" style={{ marginBottom: 6 }}>Ventas $</div>
+                    <div className="card-title" style={{ marginBottom: 6 }}>Ventas {sym()}</div>
                     <div style={{ height: 140 }}>
                         <Bar data={barGreenData} options={miniBarOpts} />
                     </div>
@@ -353,7 +354,7 @@ export default function Dashboard() {
 
                 {/* [2] Barras amarillas verticales */}
                 <div className="card">
-                    <div className="card-title" style={{ marginBottom: 6 }}>Compras $</div>
+                    <div className="card-title" style={{ marginBottom: 6 }}>Compras {sym()}</div>
                     <div style={{ height: 140 }}>
                         <Bar data={barYellowData} options={miniBarOpts} />
                     </div>
@@ -414,7 +415,7 @@ export default function Dashboard() {
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <div style={{ textAlign: 'center' }}>
                                     <div style={{ fontSize: 18, fontWeight: 800, color: '#7c3aed' }}>
-                                        ${Math.round(stats.totalVentas).toLocaleString()}
+                                        {sym()}{Math.round(stats.totalVentas).toLocaleString()}
                                     </div>
                                     <div style={{ fontSize: 10, color: '#9ca3af' }}>Ventas hoy</div>
                                 </div>

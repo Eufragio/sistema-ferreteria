@@ -286,9 +286,9 @@ INSERT IGNORE INTO configuracion (clave, valor, descripcion) VALUES
 ('empresa_telefono', '01-234-5678', 'Teléfono de la empresa'),
 ('empresa_email', 'ventas@ferreteria.com', 'Email de la empresa'),
 ('empresa_logo', '', 'Logo de la empresa (ruta)'),
-('igv_porcentaje', '18', 'Porcentaje de IGV'),
-('moneda_simbolo', 'S/', 'Símbolo de moneda'),
-('moneda_nombre', 'Soles', 'Nombre de la moneda'),
+('igv_porcentaje', '15', 'Porcentaje de ISV'),
+('moneda_simbolo', 'L', 'Símbolo de moneda'),
+('moneda_nombre', 'Lempiras', 'Nombre de la moneda'),
 ('serie_boleta', 'B001', 'Serie para boletas'),
 ('serie_factura', 'F001', 'Serie para facturas'),
 ('numero_correlativo', '1', 'Número correlativo de comprobantes');
