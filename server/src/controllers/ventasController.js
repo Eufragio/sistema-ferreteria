@@ -40,7 +40,7 @@ const getOne = async (req, res) => {
 };
 
 const create = async (req, res) => {
-    const t = await sequelize.transaction();
+    let t;
     try {
         const { cliente_id, tipo_comprobante, tipo_pago, monto_recibido, descuento, items, observaciones } = req.body;
         if (!items || items.length === 0) return res.status(400).json({ ok: false, msg: 'No hay productos en la venta' });
@@ -48,6 +48,8 @@ const create = async (req, res) => {
         if (tipo_pago === 'Crédito' && (!cliente_id || cliente_id === '')) {
             return res.status(400).json({ ok: false, msg: 'La venta al crédito requiere obligatoriamente un cliente registrado.' });
         }
+
+        t = await sequelize.transaction();
 
         // Obtener configuración
         const serieConf = await Configuracion.findOne({ where: { clave: tipo_comprobante === 'Factura' ? 'serie_factura' : 'serie_boleta' } });
@@ -59,14 +61,19 @@ const create = async (req, res) => {
 
         let subtotalBruto = 0;
         const detallesData = [];
+        const pedido = {}; // unidades acumuladas por producto en este carrito
 
         for (const item of items) {
-            const producto = await Producto.findByPk(item.producto_id, { transaction: t });
+            const cantidad = Number(item.cantidad);
+            if (!Number.isInteger(cantidad) || cantidad <= 0) throw new Error('Cantidad inválida');
+            // FOR UPDATE: otra venta del mismo producto espera a que esta termine
+            const producto = await Producto.findByPk(item.producto_id, { transaction: t, lock: t.LOCK.UPDATE });
             if (!producto) throw new Error(`Producto ID ${item.producto_id} no encontrado`);
-            if (producto.stock < item.cantidad) throw new Error(`Stock insuficiente para ${producto.nombre}`);
-            const subtotal = parseFloat(item.precio_unitario) * item.cantidad - (item.descuento || 0);
+            pedido[producto.id] = (pedido[producto.id] || 0) + cantidad;
+            if (producto.stock < pedido[producto.id]) throw new Error(`Stock insuficiente para ${producto.nombre}`);
+            const subtotal = parseFloat(item.precio_unitario) * cantidad - (item.descuento || 0);
             subtotalBruto += subtotal;
-            detallesData.push({ venta_id: null, producto_id: item.producto_id, cantidad: item.cantidad, precio_unitario: item.precio_unitario, descuento: item.descuento || 0, subtotal });
+            detallesData.push({ venta_id: null, producto_id: item.producto_id, cantidad, precio_unitario: item.precio_unitario, descuento: item.descuento || 0, subtotal });
         }
 
         const descuentoTotal = parseFloat(descuento || 0);
@@ -107,7 +114,7 @@ const create = async (req, res) => {
         for (const d of detallesData) {
             d.venta_id = venta.id;
             await DetalleVenta.create(d, { transaction: t });
-            const prod = await Producto.findByPk(d.producto_id, { transaction: t });
+            const prod = await Producto.findByPk(d.producto_id, { transaction: t, lock: t.LOCK.UPDATE });
             const stockAntes = prod.stock;
             const stockDespues = stockAntes - d.cantidad;
             await prod.update({ stock: stockDespues }, { transaction: t });
@@ -128,7 +135,7 @@ const create = async (req, res) => {
         });
         res.status(201).json({ ok: true, msg: 'Venta registrada exitosamente', venta: ventaCompleta });
     } catch (err) {
-        await t.rollback();
+        if (t) await t.rollback();
         res.status(500).json({ ok: false, msg: err.message || 'Error al registrar venta', error: err.message });
     }
 };
@@ -137,13 +144,21 @@ const anular = async (req, res) => {
     const t = await sequelize.transaction();
     try {
         const venta = await Venta.findByPk(req.params.id, {
-            include: [{ model: DetalleVenta, as: 'detalles' }]
+            include: [{ model: DetalleVenta, as: 'detalles' }],
+            transaction: t,
+            lock: t.LOCK.UPDATE // dos anulaciones no pueden devolver el stock dos veces
         });
-        if (!venta) return res.status(404).json({ ok: false, msg: 'Venta no encontrada' });
-        if (venta.estado === 'Anulada') return res.status(400).json({ ok: false, msg: 'La venta ya está anulada' });
+        if (!venta) {
+            await t.rollback();
+            return res.status(404).json({ ok: false, msg: 'Venta no encontrada' });
+        }
+        if (venta.estado === 'Anulada') {
+            await t.rollback();
+            return res.status(400).json({ ok: false, msg: 'La venta ya está anulada' });
+        }
 
         for (const detalle of venta.detalles) {
-            const prod = await Producto.findByPk(detalle.producto_id, { transaction: t });
+            const prod = await Producto.findByPk(detalle.producto_id, { transaction: t, lock: t.LOCK.UPDATE });
             const stockAntes = prod.stock;
             await prod.update({ stock: stockAntes + detalle.cantidad }, { transaction: t });
         }
