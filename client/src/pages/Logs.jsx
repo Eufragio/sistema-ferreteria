@@ -37,7 +37,7 @@ export default function Logs() {
                         <tbody>
                             {filtered.map(l => (
                                 <tr key={l.id}>
-                                    <td style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{new Date(l.created_at).toLocaleString('es-PE')}</td>
+                                    <td style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{new Date(l.created_at).toLocaleString('es-HN')}</td>
                                     <td>{l.usuario?.nombre || '—'}</td>
                                     <td><span className={`badge ${accionColor[l.accion] || 'badge-purple'}`}>{l.accion}</span></td>
                                     <td style={{ color: 'var(--text-secondary)' }}>{l.tabla_afectada || '—'}</td>

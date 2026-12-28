@@ -5,7 +5,7 @@ const TicketCotizacion = forwardRef(({ cotizacion, empresa }, ref) => {
     if (!cotizacion) return null;
 
     const fMoneda = (val) => Number(val || 0).toFixed(2);
-    const fecha = cotizacion.created_at ? new Date(cotizacion.created_at).toLocaleString('es-PE') : new Date().toLocaleString('es-PE');
+    const fecha = cotizacion.created_at ? new Date(cotizacion.created_at).toLocaleString('es-HN') : new Date().toLocaleString('es-HN');
 
     return (
         <div ref={ref} className="print-ticket" style={{

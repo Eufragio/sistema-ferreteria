@@ -56,7 +56,7 @@ exports.listarBackups = async (req, res) => {
                 return {
                     nombre: f,
                     tamanio: (stat.size / 1024).toFixed(2) + ' KB',
-                    fecha: stat.mtime.toLocaleString('es-PE'),
+                    fecha: stat.mtime.toLocaleString('es-HN'),
                 };
             })
             .sort((a, b) => b.fecha.localeCompare(a.fecha));

@@ -267,9 +267,9 @@ INSERT INTO `configuracion` (`id`, `clave`, `valor`, `descripcion`, `updated_at`
 	(4, 'empresa_telefono', '01-234-5678', 'Tel├®fono de la empresa', '2026-03-03 18:53:13'),
 	(5, 'empresa_email', 'ventas@ferreteria.com', 'Email de la empresa', '2026-03-03 18:53:13'),
 	(6, 'empresa_logo', 'logo_1772785724257.png', 'Logo de la empresa (ruta)', '2026-03-06 08:28:44'),
-	(7, 'igv_porcentaje', '18', 'Porcentaje de IGV', '2026-03-03 18:53:13'),
-	(8, 'moneda_simbolo', 'S/', 'S├¡mbolo de moneda', '2026-03-03 18:53:13'),
-	(9, 'moneda_nombre', 'Soles', 'Nombre de la moneda', '2026-03-03 18:53:13'),
+	(7, 'igv_porcentaje', '15', 'Porcentaje de IGV', '2026-03-03 18:53:13'),
+	(8, 'moneda_simbolo', 'L', 'S├¡mbolo de moneda', '2026-03-03 18:53:13'),
+	(9, 'moneda_nombre', 'Lempiras', 'Nombre de la moneda', '2026-03-03 18:53:13'),
 	(10, 'serie_boleta', 'B001', 'Serie para boletas', '2026-03-03 18:53:13'),
 	(11, 'serie_factura', 'F001', 'Serie para facturas', '2026-03-03 18:53:13'),
 	(12, 'numero_correlativo', '2', 'N├║mero correlativo de comprobantes', '2026-03-06 06:35:07');

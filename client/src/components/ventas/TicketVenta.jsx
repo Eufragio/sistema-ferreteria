@@ -7,7 +7,7 @@ const TicketVenta = forwardRef(({ venta, empresa }, ref) => {
     // Helper: formato moneda
     const fMoneda = (val) => Number(val || 0).toFixed(2);
     // Formato fecha simple DD/MM/YYYY HH:mm
-    const fecha = venta.created_at ? new Date(venta.created_at).toLocaleString('es-PE') : new Date().toLocaleString('es-PE');
+    const fecha = venta.created_at ? new Date(venta.created_at).toLocaleString('es-HN') : new Date().toLocaleString('es-HN');
 
     return (
         <div ref={ref} className="print-ticket" style={{

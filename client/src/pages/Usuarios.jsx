@@ -55,7 +55,7 @@ export default function Usuarios() {
                                     <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--accent-grad)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{u.nombre[0]}</div><strong>{u.nombre}</strong></div></td>
                                     <td style={{ color: 'var(--text-secondary)' }}>{u.email}</td>
                                     <td><span className={`badge ${rolBadge[u.rol?.nombre] || 'badge-purple'}`}>{u.rol?.nombre}</span></td>
-                                    <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.ultimo_login ? new Date(u.ultimo_login).toLocaleString('es-PE') : 'Nunca'}</td>
+                                    <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.ultimo_login ? new Date(u.ultimo_login).toLocaleString('es-HN') : 'Nunca'}</td>
                                     <td><span className={`badge ${u.activo ? 'badge-success' : 'badge-danger'}`}>{u.activo ? 'Activo' : 'Inactivo'}</span></td>
                                     <td style={{ display: 'flex', gap: 6 }}>
                                         <button className="btn-icon edit" onClick={() => openEdit(u)}><Edit size={14} /></button>

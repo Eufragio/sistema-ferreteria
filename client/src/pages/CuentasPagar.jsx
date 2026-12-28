@@ -193,7 +193,7 @@ export default function CuentasPagar() {
                                         <tbody>
                                             {detalle.abonos.map(ab => (
                                                 <tr key={ab.id}>
-                                                    <td style={{ fontSize: 12 }}>{new Date(ab.created_at).toLocaleString('es-PE')}</td>
+                                                    <td style={{ fontSize: 12 }}>{new Date(ab.created_at).toLocaleString('es-HN')}</td>
                                                     <td>{ab.usuario?.nombre}</td>
                                                     <td>{ab.metodo_pago}</td>
                                                     <td>{ab.referencia || '-'}</td>

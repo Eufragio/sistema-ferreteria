@@ -88,7 +88,7 @@ export default function Inventario() {
                             <tbody>
                                 {movimientos.map(m => (
                                     <tr key={m.id}>
-                                        <td style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{new Date(m.created_at).toLocaleString('es-PE')}</td>
+                                        <td style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{new Date(m.created_at).toLocaleString('es-HN')}</td>
                                         <td>{m.producto?.nombre}</td>
                                         <td><span className={`badge ${tipoColor[m.tipo] || 'badge-purple'}`}>{m.tipo}</span></td>
                                         <td className={m.cantidad > 0 ? 'text-success' : 'text-danger'}>{m.cantidad > 0 ? '+' : ''}{m.cantidad}</td>
