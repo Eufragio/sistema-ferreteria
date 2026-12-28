@@ -23,4 +23,14 @@ const requireAdmin = (req, res, next) => {
     next();
 };
 
-module.exports = { verifyToken, requireAdmin };
+const requireRole = (...roles) => (req, res, next) => {
+    if (!roles.includes(req.user?.rol)) {
+        return res.status(403).json({ ok: false, msg: 'Acceso denegado. Tu rol no permite esta acción.' });
+    }
+    next();
+};
+
+// Catálogo, compras y stock
+const requireAlmacen = requireRole('Administrador', 'Almacenero');
+
+module.exports = { verifyToken, requireAdmin, requireAlmacen };

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/configuracionController');
-const { verifyToken } = require('../middlewares/auth');
+const { verifyToken, requireAdmin } = require('../middlewares/auth');
 const multer = require('multer');
 const path = require('path');
 
@@ -12,6 +12,6 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.get('/', verifyToken, ctrl.getAll);
-router.put('/', verifyToken, upload.single('logo'), ctrl.update);
+router.put('/', verifyToken, requireAdmin, upload.single('logo'), ctrl.update);
 
 module.exports = router;

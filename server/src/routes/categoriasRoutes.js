@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/categoriasController');
-const { verifyToken } = require('../middlewares/auth');
+const { verifyToken, requireAdmin, requireAlmacen } = require('../middlewares/auth');
 
 router.get('/', verifyToken, ctrl.getAll);
-router.post('/', verifyToken, ctrl.create);
-router.put('/:id', verifyToken, ctrl.update);
-router.delete('/:id', verifyToken, ctrl.remove);
+router.post('/', verifyToken, requireAlmacen, ctrl.create);
+router.put('/:id', verifyToken, requireAlmacen, ctrl.update);
+router.delete('/:id', verifyToken, requireAdmin, ctrl.remove);
 
 module.exports = router;
